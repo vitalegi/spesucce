@@ -40,7 +40,7 @@ public class StatsService {
         access.requireMember(boardId);
         Granularity g = validRange(from, to, granularity);
         return switch (groupBy == null ? GroupBy.NONE : groupBy) {
-            case NONE -> mapper.trend(boardId, from, to, g.unit());
+            case NONE -> mapper.trend(boardId, from, to, g.unit(), g.step());
             case CATEGORY -> mapper.trendByCategory(boardId, from, to, g.unit());
             case ACCOUNT -> mapper.trendByAccount(boardId, from, to, g.unit());
         };
@@ -49,7 +49,7 @@ public class StatsService {
     public List<AccountBalance> balanceTrend(long boardId, LocalDate from, LocalDate to, Granularity granularity) {
         access.requireMember(boardId);
         Granularity g = validRange(from, to, granularity);
-        return mapper.balanceTrend(boardId, from, to, g.unit());
+        return mapper.balanceTrend(boardId, from, to, g.unit(), g.step());
     }
 
     private static Granularity validRange(LocalDate from, LocalDate to, Granularity granularity) {

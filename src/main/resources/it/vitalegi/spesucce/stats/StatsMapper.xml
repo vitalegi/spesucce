@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <!--
   Statistiche. Nessun valore dell'utente viene concatenato: le date sono parametri e l'unita' di tempo (#{unit})
-  proviene dall'enum Granularity.
+  e il passo tra i periodi (#{step}) provengono dall'enum Granularity.
 -->
 <mapper namespace="it.vitalegi.spesucce.stats.StatsMapper">
 
@@ -68,7 +68,7 @@
 
     <sql id="periods">
         generate_series(date_trunc(#{unit}, #{from}::date), date_trunc(#{unit}, #{to}::date),
-                        ('1 ' || #{unit})::interval)
+                        #{step}::interval)
     </sql>
 
     <select id="balances" resultType="it.vitalegi.spesucce.stats.AccountBalance">
@@ -136,7 +136,7 @@
 
     <select id="balanceTrend" resultType="it.vitalegi.spesucce.stats.AccountBalance">
         WITH periods AS (
-          SELECT p::date AS p, LEAST((p + ('1 ' || #{unit})::interval - interval '1 day')::date, #{to}::date) AS d
+          SELECT p::date AS p, LEAST((p + #{step}::interval - interval '1 day')::date, #{to}::date) AS d
           FROM <include refid="periods"/> AS p)
         SELECT periods.d AS date, a.id AS account_id,
         <include refid="balance"><property name="balanceDate" value="periods.d"/></include> AS balance
