@@ -100,8 +100,8 @@ describe('period', () => {
           ['DAY', 'WEEK'],
           ['DAY', 'WEEK'],
           ['DAY', 'WEEK', 'MONTH'],
-          ['WEEK', 'MONTH'],
-          ['WEEK', 'MONTH', 'YEAR'],
+          ['WEEK', 'MONTH', 'QUARTER'],
+          ['WEEK', 'MONTH', 'QUARTER', 'YEAR'],
         ])
         kinds.forEach((kind, i) =>
           expect(offered[i]).toContain(granularityOf({ kind, anchor: NOV_25 })),

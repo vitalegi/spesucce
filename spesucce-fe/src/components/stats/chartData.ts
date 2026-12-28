@@ -79,6 +79,9 @@ export function periodTick(isoDate: string, granularity: Granularity): string {
       return `sett. ${date.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' })}`
     case 'MONTH':
       return date.toLocaleDateString('it-IT', { month: 'short', year: 'numeric' })
+    case 'QUARTER':
+      // trimestri di calendario: vale sia per l'inizio del periodo sia per la data di fine dei saldi
+      return `T${Math.floor((m! - 1) / 3) + 1} ${y}`
     case 'YEAR':
       return String(y)
   }

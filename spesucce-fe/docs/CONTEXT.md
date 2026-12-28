@@ -161,13 +161,13 @@ Spesucce segue lo **stack standard** e l'**architettura comune** delle applicazi
   BE-07 categorie, BE-08 tag, BE-09 entry, BE-10 operazioni in blocco, BE-11 trasferimenti, BE-12 saldi e statistiche,
   BE-13 obiettivi, BE-14 stato obiettivi, BE-15 ricorrenze, BE-16 cashflow, BE-17 audit log, BE-18 import/export CSV,
   BE-20 account chiusi e categorie archiviate, BE-23 bulk su tag e descrizione, BE-24 funzionalità per board.
-  309 test verdi.
+  312 test verdi.
 - Frontend: FE-01 setup, FE-02 autenticazione, FE-03 layout e navigazione, FE-04 board e membri,
   FE-05 account/categorie/tag, FE-06 inserimento entry, FE-07 tabella entry, FE-08 operazioni in blocco,
   FE-09 trasferimenti, FE-10 statistiche e grafici, FE-11 obiettivi, FE-12 ricorrenze, FE-13 cashflow,
   FE-14 storico (audit log), FE-15 import/export CSV, FE-16 account chiusi e categorie archiviate, FE-20 grafici
   senza sfarfallio, FE-21 bulk su tag e descrizione, FE-24 funzionalità per board, migrazione a Nuxt UI e vue-kit, FE-22 ordinamento su mobile, FE-25 Ricorrenze come sezione, FE-26 uscite per categoria a ciambella, FE-27 andamento
-  delle uscite per categoria, FE-19 uso offline (cache dell'app, coda delle nuove operazioni). 279 test verdi
+  delle uscite per categoria, FE-19 uso offline (cache dell'app, coda delle nuove operazioni). 281 test verdi
   (i test di login e client API sono passati in vue-kit).
 - Documentazione `docs/` in entrambi i repository; CI GitHub Actions verde.
 

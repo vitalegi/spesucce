@@ -108,9 +108,9 @@ export function granularityOptions(kind: PeriodKind): Granularity[] {
     case 'last90':
       return ['DAY', 'WEEK', 'MONTH']
     case 'year':
-      return ['WEEK', 'MONTH']
+      return ['WEEK', 'MONTH', 'QUARTER']
     case 'all':
-      return ['WEEK', 'MONTH', 'YEAR']
+      return ['WEEK', 'MONTH', 'QUARTER', 'YEAR']
   }
 }
 
@@ -119,5 +119,6 @@ export const GRANULARITY_LABELS: Record<Granularity, string> = {
   DAY: 'Giornaliero',
   WEEK: 'Settimanale',
   MONTH: 'Mensile',
+  QUARTER: 'Trimestrale',
   YEAR: 'Annuale',
 }

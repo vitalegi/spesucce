@@ -194,7 +194,7 @@ export interface TransferPage {
   size: number
 }
 
-export type Granularity = 'DAY' | 'WEEK' | 'MONTH' | 'YEAR'
+export type Granularity = 'DAY' | 'WEEK' | 'MONTH' | 'QUARTER' | 'YEAR'
 
 export interface CategoryTotal {
   categoryId: number

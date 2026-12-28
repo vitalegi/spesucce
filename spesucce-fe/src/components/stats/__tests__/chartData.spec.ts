@@ -30,6 +30,39 @@ describe('chart data', () => {
     })
   })
 
+  describe('given a quarterly trend', () => {
+    describe('when the income/expense chart is built', () => {
+      it('then each calendar quarter is labelled with its number and year', () => {
+        const data = incomeExpenseTrend(
+          [
+            { periodStart: '2025-10-01', income: 0, expense: 10 },
+            { periodStart: '2026-01-01', income: 2000, expense: 350 },
+            { periodStart: '2026-07-01', income: 0, expense: 0 },
+          ],
+          'QUARTER',
+        )
+
+        expect(data.labels).toEqual(['T4 2025', 'T1 2026', 'T3 2026'])
+      })
+    })
+
+    describe('when the balance lines are built on the quarter ends', () => {
+      it('then each end date is labelled with its quarter', () => {
+        const data = balanceLines(
+          [
+            { date: '2026-03-31', accountId: 1, balance: 100 },
+            { date: '2026-06-30', accountId: 1, balance: 200 },
+            { date: '2026-08-10', accountId: 1, balance: 250 },
+          ],
+          [{ id: 1, name: 'Intesa' }],
+          'QUARTER',
+        )
+
+        expect(data.labels).toEqual(['T1 2026', 'T2 2026', 'T3 2026'])
+      })
+    })
+  })
+
   describe('given balances of two accounts over time', () => {
     describe('when the balance lines are built', () => {
       it('then each account keeps its color by registry order', () => {

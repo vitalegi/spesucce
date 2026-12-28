@@ -184,9 +184,10 @@ dalla prima pagina. I trasferimenti non hanno categoria (modello B: contano solo
 `StatsPanel` parte dal mese corrente. Il periodo (`composables/period.ts`) dà l'intervallo dei grafici e lo span di
 default (`granularityOf`): giorni per mese e 30 giorni, settimane per 90 giorni, mesi per anno e "tutto". Ogni grafico
 temporale (Entrate e uscite, Uscite per categoria nel tempo, Saldo per account) ha un menu con lo span
-(giornaliero/settimanale/mensile/annuale): le voci dipendono dal periodo (`granularityOptions`: mese e 30 gg →
-giornaliero, settimanale; 90 gg → giornaliero, settimanale, mensile; anno → settimanale, mensile; tutto →
-settimanale, mensile, annuale). Cambiare lo span ricarica solo quel grafico; al cambio di periodo ogni grafico tiene
+(giornaliero/settimanale/mensile/trimestrale/annuale): le voci dipendono dal periodo (`granularityOptions`: mese e
+30 gg → giornaliero, settimanale; 90 gg → giornaliero, settimanale, mensile; anno → settimanale, mensile,
+trimestrale; tutto → settimanale, mensile, trimestrale, annuale). I trimestri sono quelli di calendario (da gennaio,
+non mobili) e sull'asse x si leggono "T1 2026". Cambiare lo span ricarica solo quel grafico; al cambio di periodo ogni grafico tiene
 il suo span se è ancora offerto, altrimenti torna al default.
 Per ogni cambio di periodo si chiamano in parallelo `stats/summary` (riquadri, categorie, tabella), `balances` alla
 fine del periodo, `stats/trend`, `stats/trend?groupBy=CATEGORY` (`statsApi.categoryTrend`, con `stats/trend` allo
