@@ -264,12 +264,12 @@ data considerata, "trasferimenti" le occorrenze dei trasferimenti ricorrenti. Co
 |---|---|---|
 | `GET /boards/{id}/balances` | `date` (default oggi) | `[{date, accountId, balance}]` |
 | `GET /boards/{id}/stats/summary` | `from`, `to` opzionali (senza = tutta la storia) | `{income, expense, net, byCategory: [{categoryId, categoryType, total}], byAccount: [{accountId, income, expense, transfersIn, transfersOut, netExpense}]}` |
-| `GET /boards/{id}/stats/trend` | `from`, `to` obbligatori; `granularity` `DAY`/`WEEK`/`MONTH` (default)/`YEAR`; `groupBy` `NONE` (default)/`CATEGORY`/`ACCOUNT` | `[{periodStart, categoryId?, categoryType?, accountId?, income, expense, transfersIn?, transfersOut?, netExpense?}]` |
+| `GET /boards/{id}/stats/trend` | `from`, `to` obbligatori; `granularity` `DAY`/`WEEK`/`MONTH` (default)/`QUARTER`/`YEAR`; `groupBy` `NONE` (default)/`CATEGORY`/`ACCOUNT` | `[{periodStart, categoryId?, categoryType?, accountId?, income, expense, transfersIn?, transfersOut?, netExpense?}]` |
 | `GET /boards/{id}/stats/balance-trend` | `from`, `to`, `granularity` | `[{date, accountId, balance}]`: saldo a fine di ogni periodo (l'ultimo si ferma a `to`) |
 
 - Con `groupBy=NONE` tutti i periodi dell'intervallo compaiono, anche a zero (asse continuo per i grafici); con
   `CATEGORY`/`ACCOUNT` solo le combinazioni con movimenti.
-- Le settimane iniziano il lunedì. Al massimo 1000 periodi per richiesta (altrimenti 400); `from` > `to` → 400.
+- Le settimane iniziano il lunedì; i trimestri sono quelli di calendario (gennaio, aprile, luglio, ottobre), non mobili. Al massimo 1000 periodi per richiesta (altrimenti 400); `from` > `to` → 400.
 - SQL in `stats/StatsMapper.xml`: frammenti riusati con `<sql>` / `<include>` e proprietà con nome; nessun valore
   dell'utente concatenato, l'unità di tempo arriva solo dall'enum `Granularity`.
 

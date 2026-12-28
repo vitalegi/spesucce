@@ -223,6 +223,61 @@ class StatsResourceTest extends ApiTest {
     }
 
     @Test
+    void given_movements_when_quarterlyTrend_then_calendarQuartersFromJanuary() {
+        // given
+        String from = "2025-11-15";
+        String to = "2026-04-10";
+
+        // when
+        Response response = as("alice").queryParam("from", from).queryParam("to", to)
+                .queryParam("granularity", "QUARTER").when().get("/boards/{id}/stats/trend", boardId);
+
+        // then
+        assertThat(response.statusCode()).isEqualTo(200);
+        JsonPath json = response.jsonPath();
+        assertThat(json.getList("periodStart", String.class)).containsExactly("2025-10-01", "2026-01-01", "2026-04-01");
+        assertThat(dec(json, "[0].expense")).isEqualByComparingTo("0");
+        assertThat(dec(json, "[1].income")).isEqualByComparingTo("2000");
+        assertThat(dec(json, "[1].expense")).isEqualByComparingTo("350");
+        assertThat(dec(json, "[2].expense")).isEqualByComparingTo("0");
+    }
+
+    @Test
+    void given_movements_when_quarterlyBalanceTrend_then_balanceAtEachQuarterEnd() {
+        // given
+        String from = "2025-11-15";
+        String to = "2026-04-10";
+
+        // when
+        Response response = as("alice").queryParam("from", from).queryParam("to", to)
+                .queryParam("granularity", "QUARTER").when().get("/boards/{id}/stats/balance-trend", boardId);
+
+        // then
+        assertThat(response.statusCode()).isEqualTo(200);
+        JsonPath json = response.jsonPath();
+        assertThat(json.getList("findAll { it.accountId == " + intesa + " }.date", String.class))
+                .containsExactly("2025-12-31", "2026-03-31", "2026-04-10");
+        assertThat(dec(json, "find { it.date == '2025-12-31' && it.accountId == " + intesa + " }.balance"))
+                .isEqualByComparingTo("1000");
+        assertThat(dec(json, "find { it.date == '2026-03-31' && it.accountId == " + intesa + " }.balance"))
+                .isEqualByComparingTo("2610");
+    }
+
+    @Test
+    void given_tooManyPeriods_when_quarterlyTrendOverCenturies_then_returns400() {
+        // given
+        String from = "1700-01-01";
+        String to = "2026-12-31";
+
+        // when
+        Response response = as("alice").queryParam("from", from).queryParam("to", to)
+                .queryParam("granularity", "QUARTER").when().get("/boards/{id}/stats/trend", boardId);
+
+        // then
+        assertThat(response.statusCode()).isEqualTo(400);
+    }
+
+    @Test
     void given_missingRange_when_trend_then_returns400() {
         // given
         // no from / to

@@ -22,7 +22,7 @@ public interface StatsMapper {
                                        @Param("to") LocalDate to);
 
     List<TrendPoint> trend(@Param("boardId") long boardId, @Param("from") LocalDate from, @Param("to") LocalDate to,
-                           @Param("unit") String unit);
+                           @Param("unit") String unit, @Param("step") String step);
 
     List<TrendPoint> trendByCategory(@Param("boardId") long boardId, @Param("from") LocalDate from,
                                      @Param("to") LocalDate to, @Param("unit") String unit);
@@ -31,5 +31,6 @@ public interface StatsMapper {
                                     @Param("to") LocalDate to, @Param("unit") String unit);
 
     List<AccountBalance> balanceTrend(@Param("boardId") long boardId, @Param("from") LocalDate from,
-                                      @Param("to") LocalDate to, @Param("unit") String unit);
+                                      @Param("to") LocalDate to, @Param("unit") String unit,
+                                      @Param("step") String step);
 }
