@@ -56,7 +56,7 @@ Il push del tag avvia il workflow Release.
 - `spesucce-be/docker/Dockerfile.dockerignore` limita il contesto a `pom.xml`, `src/` e `scripts/mvn-retry.sh`.
 - `spesucce-fe/docker/Dockerfile` (contesto = `spesucce-fe/`), in due stage: `node:26-alpine` con pnpm 12 (la versione
   della CI) sulla piattaforma del runner (`pnpm install --frozen-lockfile` e `pnpm build`, con type-check), poi
-  `nginx/nginx-unprivileged:1.31-alpine` con `dist/` e `docker/nginx.conf`. I pacchetti `@vitalegi/*` si installano da
+  `nginx/nginx-unprivileged:1.31-alpine` con `dist/` e `docker/nginx.conf.template` (compilato all'avvio con `APP_DOMAIN`). I pacchetti `@vitalegi/*` si installano da
   npmjs.com: la build non ha bisogno di token né di secret. Il Dockerfile si ferma se `VITE_SANDBOX_USER` è valorizzata:
   il login simulato non deve finire in produzione.
 - Dominio e client id di Cognito non sono nell'immagine: il frontend li legge all'avvio da `GET /api/auth/config` del
