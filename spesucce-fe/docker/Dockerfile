@@ -15,18 +15,9 @@ RUN npm install -g pnpm@10
 WORKDIR /app
 
 # Prima solo le dipendenze, cosi' il layer resta in cache finche' non cambiano
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
-# Il token di GitHub Packages arriva come secret di BuildKit (required: la build si ferma subito se manca), resta
-# solo in /root/.npmrc durante l'install e non finisce in nessun layer. L'exit code e' quello di pnpm install.
-RUN --mount=type=secret,id=github_packages_token,required=true \
-    sh -c ' \
-      TOKEN=$(cat /run/secrets/github_packages_token); \
-      printf "//npm.pkg.github.com/:_authToken=%s\n" "$TOKEN" > /root/.npmrc; \
-      pnpm install --frozen-lockfile; rc=$?; \
-      rm -f /root/.npmrc; \
-      exit $rc \
-    '
+RUN pnpm install --frozen-lockfile
 
 COPY . .
 

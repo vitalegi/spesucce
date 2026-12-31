@@ -14,8 +14,7 @@ Documentazione: [`docs/`](docs/README.md) (architettura e test).
 - Stack standard, architettura e convenzioni comuni: `vitalegi/platform-3`
   ([`docs/frontend-stack.md`](https://github.com/vitalegi/platform-3/blob/main/docs/frontend-stack.md), [`docs/architecture.md`](https://github.com/vitalegi/platform-3/blob/main/docs/architecture.md));
   qui la sintesi operativa. Codice condiviso in `vitalegi/vue-kit`.
-- Login e API da `@vitalegi/auth-cognito` e `@vitalegi/api-client` (GitHub Packages, `.npmrc` con il solo registry;
-  token nella config utente / CI). Componenti comuni in `src/components/common/` (conferme, date, importi, paginazione).
+- Login e API da `@vitalegi/auth-cognito` e `@vitalegi/api-client` (npmjs.com, registry pubblico: nessun `.npmrc` né token). Componenti comuni in `src/components/common/` (conferme, date, importi, paginazione).
 - Vitest + @vue/test-utils + jsdom; ESLint + oxlint + Prettier
 - PWA: `public/manifest.webmanifest` scritto a mano; `sw.js` generato in build (`build/serviceWorker.ts`, nessun
   plugin) con la cache dell'app per l'uso offline (FE-19, eccezione allo stack comune). Offline: cache delle GET,

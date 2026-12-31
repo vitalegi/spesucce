@@ -7,17 +7,12 @@ on:
   # richiamato dalla release (release.yml)
   workflow_call:
 
-# packages: read serve per installare i pacchetti @vitalegi da GitHub Packages
 permissions:
   contents: read
-  packages: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    # token per GitHub Packages: setup-node (registry-url) lo scrive nella config utente di npm
-    env:
-      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -27,8 +22,6 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          registry-url: https://npm.pkg.github.com
-          scope: '@vitalegi'
       - run: pnpm install --frozen-lockfile
       - name: Lint
         run: pnpm exec oxlint . && pnpm exec eslint .

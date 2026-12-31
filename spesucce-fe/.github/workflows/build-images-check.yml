@@ -26,4 +26,3 @@ jobs:
       image: spesucce-fe
       context: .
       dockerfile: docker/Dockerfile
-      npm-packages: true

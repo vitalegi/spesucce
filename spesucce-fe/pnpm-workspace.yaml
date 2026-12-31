@@ -2,9 +2,8 @@ allowBuilds:
   vue-demi: true
 minimumReleaseAgeExclude:
   - '@iconify-json/lucide@1.2.163'
-  - '@vitalegi/api-client@0.1.1'
-  - '@vitalegi/auth-cognito@0.1.1'
-  - '@vitalegi/auth-cognito@1.0.0'
+  - '@vitalegi/api-client@0.1.2'
+  - '@vitalegi/auth-cognito@1.0.1'
 
 overrides:
   # js-beautify (da @vue/test-utils) chiede glob ^13, ma la 13.x (e la minimatch 10 che usa) ha avvisi di sicurezza (GHSA-qxr8-q827-836c,

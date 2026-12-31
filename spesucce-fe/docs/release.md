@@ -16,8 +16,8 @@ Per il frontend:
   pubblicarla sulle PR che toccano `docker/`, `package.json` o `pnpm-lock.yaml`; `cleanup-images.yml` tiene le ultime 5 versioni;
 - `docker/Dockerfile` (contesto = radice del repository), in due stage: `node:22-alpine` con pnpm 10 (la versione della
   CI) sulla piattaforma del runner (`pnpm install --frozen-lockfile` e `pnpm build`, con type-check), poi
-  `nginx/nginx-unprivileged:1.31-alpine` con `dist/` e `docker/nginx.conf`. Il token di GitHub Packages entra come
-  secret di BuildKit (`github_packages_token`) solo durante `pnpm install`;
+  `nginx/nginx-unprivileged:1.31-alpine` con `dist/` e `docker/nginx.conf`. I pacchetti `@vitalegi/*` si installano da
+  npmjs.com: la build non ha bisogno di token né di secret;
 - il Dockerfile si ferma se `VITE_SANDBOX_USER` è valorizzata: il login simulato non deve finire in produzione.
 
 ## Configurazione di Cognito

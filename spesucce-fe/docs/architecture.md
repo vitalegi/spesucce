@@ -373,6 +373,4 @@ localStorage). Opzionali in `.env.local` (vedi `.env.example`): `VITE_COGNITO_DO
 precedenza), `VITE_REDIRECT_URI` e, solo nella sandbox di Claude, `VITE_SANDBOX_USER`. In sviluppo il proxy Vite inoltra
 `/api/auth` a un `auth` locale (porta 8081, profilo per l'host `localhost`).
 
-I pacchetti `@vitalegi/*` arrivano da GitHub Packages: `.npmrc` versionato con il solo registry; il token (classic,
-`read:packages`) sta nella configurazione utente (`~/.npmrc` sul PC, `actions/setup-node` con `registry-url` nella
-CI, che usa il `GITHUB_TOKEN` con `packages: read`).
+I pacchetti `@vitalegi/*` arrivano da npmjs.com (registry pubblico): nessun `.npmrc`, token o permesso nella CI.

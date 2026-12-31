@@ -11,13 +11,8 @@ pnpm dev
 
 Le chiamate a `/api` vengono inoltrate al backend su `http://localhost:8080`.
 
-I pacchetti `@vitalegi/*` (vue-kit) arrivano da GitHub Packages. Il `.npmrc` del progetto indica solo il
-registry: il token sta nella configurazione utente, perché pnpm 12 ignora le credenziali con variabili nei file
-versionati.
-
-- PC: in `~/.npmrc` (Windows: `C:\Users\<utente>\.npmrc`) la riga
-  `//npm.pkg.github.com/:_authToken=${GITHUB_PACKAGES_TOKEN}`, con un token GitHub _classic_ con scope `read:packages`.
-- CI: `actions/setup-node` con `registry-url` e `NODE_AUTH_TOKEN` = `GITHUB_TOKEN` della workflow.
+I pacchetti `@vitalegi/*` (vue-kit) arrivano da npmjs.com (registry pubblico): nessun `.npmrc`, token o permesso
+particolare, né sul PC né nella CI né nella build dell'immagine.
 
 Dettagli nel README di `vitalegi/vue-kit`.
 
@@ -32,8 +27,8 @@ pnpm build
 ## Immagine
 
 ```shell
-# compila nell'immagine; serve un token con read:packages (dominio e client Cognito si leggono a runtime, docs/release.md)
-docker build -f docker/Dockerfile --secret id=github_packages_token,env=NODE_AUTH_TOKEN .
+# compila nell'immagine (dominio e client Cognito si leggono a runtime, docs/release.md)
+docker build -f docker/Dockerfile .
 ```
 
 Rilascio (versione, tag, release, immagine `linux/arm64` su GHCR costruita da GitHub Actions): [`docs/release.md`](docs/release.md).
