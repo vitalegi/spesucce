@@ -30,8 +30,7 @@ Spesucce segue lo **stack standard** e l'**architettura comune** delle applicazi
 [`architecture.md`](https://github.com/vitalegi/platform-3/blob/main/docs/architecture.md). Qui solo le specificità:
 
 - backend Quarkus 4.0.1, `quarkus-mybatis` 3.0.0, MyBatis con il criterio annotazioni/XML di platform (§4);
-- frontend con `@vitalegi/auth-cognito` e `@vitalegi/api-client` (vue-kit) da GitHub Packages (nella sessione cloud
-  il token è il network secret `GITHUB_PACKAGES_TOKEN`); migrazione a Nuxt UI fatta il 02/12/2026 [superato PrimeVue 5
+- frontend con `@vitalegi/auth-cognito` e `@vitalegi/api-client` (vue-kit) da npmjs.com (registry pubblico, nessun token); migrazione a Nuxt UI fatta il 02/12/2026 [superato PrimeVue 5
   con licenza PrimeUI Community];
 - **eccezione allo standard**: modalità offline del frontend (FE-19, service worker con cache dell'app, cache delle
   GET, coda delle operazioni), elencata nelle eccezioni di platform;
