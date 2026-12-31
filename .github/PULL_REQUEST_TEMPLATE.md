@@ -12,4 +12,4 @@ Bug fixes and new features should include tests and possibly benchmarks.
 
 - [ ] Tests and/or benchmarks are included
 - [ ] Documentation is changed or added
-- [ ] Tests passed (`mvn clean verify`)
+- [ ] Tests passed (backend: `./mvnw verify`; frontend: lint, test e `pnpm build`)

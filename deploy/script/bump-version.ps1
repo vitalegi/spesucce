@@ -8,8 +8,7 @@
 # Requisiti: git, gh (autenticato con `gh auth login`), JDK 21 e Maven (o il wrapper mvnw del modulo).
 param(
     [Parameter(Mandatory = $true, Position = 0)][string]$Version,
-    [switch]$DryRun,
-    [string]$FrontendDir = ""
+    [switch]$DryRun
 )
 
 $ErrorActionPreference = "Stop"
@@ -22,14 +21,10 @@ $tag = "v$Version"
 
 # --- Configurazione ---------------------------------------------------------------------------------------------
 $root = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path
-# Backend e frontend sono due repository con la stessa versione: il frontend e' la cartella accanto a questa
-# (o quella indicata con -FrontendDir).
-if (-not $FrontendDir) { $FrontendDir = Join-Path (Split-Path $root -Parent) "spesucce-fe" }
-$FrontendDir = (Resolve-Path $FrontendDir).Path
+# Un solo repository con due moduli (backend Maven, frontend npm) e la stessa versione.
 # Dir: radice del repository; Maven e Npm: cartelle dei moduli rispetto alla radice
 $repositories = @(
-    @{ Dir = $root; Maven = @("."); Npm = @() },
-    @{ Dir = $FrontendDir; Maven = @(); Npm = @(".") }
+    @{ Dir = $root; Maven = @("spesucce-be"); Npm = @("spesucce-fe") }
 )
 # --- Fine della configurazione ----------------------------------------------------------------------------------
 
@@ -128,4 +123,4 @@ if ($DryRun) {
 }
 
 Write-Host "Versione $Version pubblicata: commit, tag e release $tag."
-Write-Host "Controllare che il workflow Release di entrambi i repository sia verde (immagini su GHCR), poi sul Raspberry: /opt/stacks/spesucce/release.sh $Version"
+Write-Host "Controllare che il workflow Release sia verde (immagini su GHCR), poi sull'host: release.sh $Version dello stack spesucce"

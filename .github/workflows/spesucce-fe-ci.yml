@@ -1,0 +1,54 @@
+name: CI spesucce-fe
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'spesucce-fe/**'
+      - '.github/workflows/spesucce-fe-ci.yml'
+  pull_request:
+    # solo le PR verso main (le altre non consumano minuti)
+    branches: [main]
+    paths:
+      - 'spesucce-fe/**'
+      - '.github/workflows/spesucce-fe-ci.yml'
+
+  # richiamata dalla release (release.yml)
+  workflow_call:
+
+permissions:
+  contents: read
+
+# un nuovo push su una PR annulla la run precedente
+concurrency:
+  group: spesucce-fe-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: spesucce-fe
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: spesucce-fe/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm exec oxlint . && pnpm exec eslint .
+      - name: Formattazione
+        run: pnpm exec prettier --check --experimental-cli src/
+      - name: Test
+        run: pnpm exec vitest run
+      - name: Test degli script
+        run: node --test scripts/__tests__/*.test.mjs
+      - name: Build (con type-check)
+        run: pnpm build

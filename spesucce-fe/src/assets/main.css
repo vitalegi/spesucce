@@ -1,0 +1,177 @@
+/*
+ * Ordine di precedenza (come pathfinder-fe):
+ * 1. stili scoped dei componenti (fuori dai layer): vincono sempre;
+ * 2. utility di Tailwind usate da Nuxt UI (layer "utilities");
+ * 3. stili globali di questo file (layer "base"), dopo il preflight di Tailwind.
+ * Gli stili globali stanno nel layer base: fuori dai layer sovrascriverebbero anche le utility dei componenti.
+ */
+@import 'tailwindcss';
+@import '@nuxt/ui';
+
+@layer base {
+  :root {
+    --bottom-nav-height: 3.5rem;
+  }
+
+  /* controlli nativi e barre di scorrimento scuri nel tema scuro (la classe e' su <html>, vedi public/color-mode.js) */
+  html.dark {
+    color-scheme: dark;
+  }
+
+  html {
+    /* iOS non ingrandisce il testo in orizzontale */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family:
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      Roboto,
+      sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    color: var(--ui-text);
+    background: var(--ui-bg);
+  }
+
+  #app {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  /* il preflight di Tailwind azzera titoli e liste: si ripristinano quelli usati senza classi */
+  h1 {
+    font-size: 2em;
+    font-weight: 700;
+    margin: 0.67em 0;
+  }
+
+  h2 {
+    font-size: 1.5em;
+    font-weight: 700;
+    margin: 0.83em 0;
+  }
+
+  h3 {
+    font-size: 1.17em;
+    font-weight: 700;
+    margin: 1em 0;
+  }
+
+  p {
+    margin: 1em 0;
+  }
+
+  a {
+    color: var(--ui-primary);
+  }
+
+  /* niente ritardo del doppio tocco sui controlli */
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  [role='button'],
+  [role='option'] {
+    touch-action: manipulation;
+  }
+
+  @media (max-width: 768px) {
+    h1 {
+      font-size: 1.5rem;
+      margin: 0.5rem 0 0.75rem;
+    }
+
+    h2 {
+      font-size: 1.2rem;
+    }
+
+    /* colonne alternative: su mobile una riga compatta al posto delle colonne */
+    .desktop-col {
+      display: none !important;
+    }
+  }
+
+  @media (min-width: 769px) {
+    .mobile-col {
+      display: none !important;
+    }
+  }
+
+  /* tabelle: importi allineati a destra, righe cliccabili */
+  .amount-col {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .clickable-rows tbody tr {
+    cursor: pointer;
+  }
+
+  /* touch: testo dei campi a 16px (sotto, Safari iOS ingrandisce la pagina al focus) */
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
+}
+
+/*
+ * Pulsante principale ("Nuovo") fisso in basso a destra su mobile, sopra la barra di navigazione.
+ * Fuori dai layer: deve vincere sulle utility del pulsante di Nuxt UI.
+ */
+@media (max-width: 768px) {
+  .fab-mobile {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + 1rem);
+    z-index: 40;
+    border-radius: 999px;
+    padding: 0.85rem 1.25rem;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 25%);
+  }
+}
+
+/*
+ * Menu delle select su mobile: overlay centrale al posto della tendina sotto il campo, con la pagina velata
+ * dietro (si chiude toccando fuori). Con liste lunghe la tendina mostrava poche voci e finiva sotto la tastiera.
+ * Il wrapper di Reka ha posizione e transform inline: servono gli !important. Fuori dai layer, come sopra.
+ */
+@media (max-width: 768px) {
+  [data-reka-popper-content-wrapper]:has(> .select-content) {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    min-width: 0 !important;
+  }
+
+  .select-content {
+    width: calc(100vw - 2rem) !important;
+    max-width: 24rem !important;
+    min-width: 0 !important;
+    max-height: 70dvh !important;
+    border-radius: 12px !important;
+    box-shadow: 0 0 0 100vmax rgb(15 23 42 / 45%) !important;
+  }
+}
+
+/* celle delle tabelle con il colore del testo normale (Nuxt UI le rende attenuate) */
+td[data-slot='td'] {
+  color: var(--ui-text);
+}
+
+/* touch: bersagli dei pulsanti con sola icona di almeno 44px */
+@media (pointer: coarse) {
+  .icon-btn {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    justify-content: center;
+  }
+}

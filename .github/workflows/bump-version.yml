@@ -2,8 +2,7 @@ name: Bump version
 
 # Alza la versione, crea commit, tag e release e avvia il workflow Release: come deploy/script/bump-version.ps1, ma da
 # Actions -> Run workflow (anche dal telefono). La logica e' nel workflow condiviso di platform-3-workflows.
-# Backend e frontend hanno la stessa versione: lanciare il bump anche in spesucce-fe (se i tag sono diversi si ferma:
-# indicare la versione a mano).
+# Backend e frontend sono nello stesso repository e hanno la stessa versione.
 
 on:
   workflow_dispatch:
@@ -28,5 +27,5 @@ jobs:
     with:
       version: ${{ inputs.version }}
       bump: ${{ inputs.bump }}
-      maven-modules: .
-      sibling-repository: vitalegi/spesucce-fe
+      maven-modules: spesucce-be
+      npm-modules: spesucce-fe
