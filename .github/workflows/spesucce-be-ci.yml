@@ -39,7 +39,7 @@ jobs:
           java-version: 21
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 26
       # Cache di ~/.m2 con chiave di ripiego: se il pom cambia si riparte dalla cache precedente e si scaricano solo
       # gli artefatti nuovi (con `cache: maven` di setup-java una modifica al pom svuota la cache e Maven Central
       # risponde 429 alla raffica di download). Si salva anche se la build fallisce, cosi' i tentativi convergono.
