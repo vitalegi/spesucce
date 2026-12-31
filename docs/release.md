@@ -54,7 +54,7 @@ Il push del tag avvia il workflow Release.
   `spesucce-be/.mvn/wrapper`, da aggiornare insieme) sulla piattaforma del runner, poi `eclipse-temurin:21-jre-alpine` con utente
   non-root e `HEALTHCHECK` su `/q/health/live`. I test non girano nell'immagine: sono nella CI, che la release richiede verde.
 - `spesucce-be/docker/Dockerfile.dockerignore` limita il contesto a `pom.xml`, `src/` e `scripts/mvn-retry.sh`.
-- `spesucce-fe/docker/Dockerfile` (contesto = `spesucce-fe/`), in due stage: `node:22-alpine` con pnpm 10 (la versione
+- `spesucce-fe/docker/Dockerfile` (contesto = `spesucce-fe/`), in due stage: `node:26-alpine` con pnpm 12 (la versione
   della CI) sulla piattaforma del runner (`pnpm install --frozen-lockfile` e `pnpm build`, con type-check), poi
   `nginx/nginx-unprivileged:1.31-alpine` con `dist/` e `docker/nginx.conf`. I pacchetti `@vitalegi/*` si installano da
   npmjs.com: la build non ha bisogno di token né di secret. Il Dockerfile si ferma se `VITE_SANDBOX_USER` è valorizzata:
