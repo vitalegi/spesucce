@@ -47,7 +47,7 @@ function pnpm(pnpmArgs, log) {
 }
 
 async function availableVersions(name) {
-  const response = await fetch(`${REGISTRY}/${name.replace('/', '%2F')}`, {
+  const response = await fetch(`${REGISTRY}/${name.replaceAll('/', '%2F')}`, {
     headers: { Accept: 'application/vnd.npm.install-v1+json' },
   })
   if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`)
