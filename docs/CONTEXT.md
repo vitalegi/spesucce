@@ -1,7 +1,7 @@
 # Spesucce — Contesto di lavoro per una nuova sessione
 
 > Aggiornato al 25/11/2026 (dopo BE-13…BE-18 e FE-08…FE-15). Riassume decisioni, stato, convenzioni e indicazioni pratiche raccolte nelle sessioni
-> precedenti. Le fonti più dettagliate restano i `CLAUDE.md` e le cartelle `docs/` dei due repository: in caso di
+> precedenti. Le fonti più dettagliate restano il `CLAUDE.md` e la cartella `docs/` del repository: in caso di
 > dubbio vince quanto scritto lì e nel codice.
 
 ## 1. Il progetto
@@ -16,12 +16,12 @@ Alla fine si importeranno i dati di entrambe le applicazioni.
 
 | Repository | Contenuto | Branch |
 |---|---|---|
-| `vitalegi/spesucce-be` | Backend Quarkus | `main` |
-| `vitalegi/spesucce-fe` | Frontend Vue 3 + Nuxt UI (PWA) | `main` |
+| `vitalegi/spesucce` | Monorepo: `spesucce-be/` (backend Quarkus) e `spesucce-fe/` (frontend Vue 3 + Nuxt UI, PWA) | `main` |
 | `vitalegi/pathfinder` | Progetto di riferimento (stesso stack e stesso deploy), solo lettura | — |
 
-In locale (PC Windows dell'utente) la cartella radice è `C:\a\projects\spesucce` con dentro `spesucce-be` e
-`spesucce-fe`; la radice non è un repository e ha un proprio `CLAUDE.md`.
+In locale (PC Windows dell'utente) il repository è `C:\a\projects\spesucce`, con dentro `spesucce-be` e `spesucce-fe`.
+Dal 2026-12-31 era prima diviso in due repository (`spesucce-be` e `spesucce-fe`, con numerazione delle issue separata):
+i riferimenti BE-xx / FE-xx nel testo sono quelli di allora.
 
 ## 2. Stack
 
@@ -168,7 +168,7 @@ Spesucce segue lo **stack standard** e l'**architettura comune** delle applicazi
   senza sfarfallio, FE-21 bulk su tag e descrizione, FE-24 funzionalità per board, migrazione a Nuxt UI e vue-kit, FE-22 ordinamento su mobile, FE-25 Ricorrenze come sezione, FE-26 uscite per categoria a ciambella, FE-27 andamento
   delle uscite per categoria, FE-19 uso offline (cache dell'app, coda delle nuove operazioni). 281 test verdi
   (i test di login e client API sono passati in vue-kit).
-- Documentazione `docs/` in entrambi i repository; CI GitHub Actions verde.
+- Documentazione in `docs/`; CI GitHub Actions verde.
 
 ### Aperte (ordine di lavoro concordato: tutte, in ordine)
 | Backend | Frontend |
@@ -218,10 +218,10 @@ cumulato per account, stato del periodo, definizione).
 Il modello di riferimento (immagini in GitHub Actions su GHCR, convenzioni degli stack Docker, deploy manuale) è in
 [`platform-3/docs/architecture.md`](https://github.com/vitalegi/platform-3/blob/main/docs/architecture.md#rilascio): spesucce ci è passato con BE-25/FE-28. Stato attuale:
 
-- **Versione unica** per backend e frontend, con tag `vX.Y.Z` e release GitHub in entrambi i repository:
-  `spesucce-be/deploy/script/bump-version.ps1 X.Y.Z` (script standard di tutte le applicazioni, vedi platform-3).
+- **Versione unica** per backend e frontend, con un solo tag `vX.Y.Z` e una release GitHub:
+  `deploy/script/bump-version.ps1 X.Y.Z` (script standard di tutte le applicazioni, vedi platform-3).
 - **Immagini come pathfinder** (dal 2026-12-05, fase 1 del piano di platform-3): le costruisce GitHub Actions
-  (`release.yml` di ciascun repository, sul tag `vX.Y.Z`) con il workflow condiviso di `platform-3-workflows`: CI,
+  (`release.yml`, sul tag `vX.Y.Z`) con il workflow condiviso di `platform-3-workflows`: CI,
   build `linux/arm64`, scansione Trivy, push su GHCR (`ghcr.io/vitalegi/spesucce-be`, `ghcr.io/vitalegi/spesucce-fe`,
   tag `X.Y.Z`, mai `latest`). I Dockerfile compilano in due stage (Maven / pnpm, poi JRE / nginx non-root). Il frontend
   legge dominio e client id di Cognito a runtime da `/api/auth/config`. Dettagli in `docs/release.md`.
@@ -244,6 +244,6 @@ Backend e frontend sono due fasi indipendenti con commit separati: prima il back
 completato fino al push e all'esito della CI, poi il frontend. Un problema del frontend non blocca né annulla
 l'aggiornamento del backend, e viceversa.
 
-I criteri sono versionati negli script `scripts/bump-deps.mjs` dei due repository (`docs/dependencies.md`):
+I criteri sono versionati negli script `bump-deps.mjs` dei due moduli (`docs/dependencies.md`):
 `node scripts/bump-deps.mjs --apply --report <file>` applica e verifica patch/minor e scrive il riepilogo (applicati,
 scartati con motivo, major disponibili) da usare per il messaggio di commit e per la issue delle major.

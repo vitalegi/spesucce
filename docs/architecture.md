@@ -250,7 +250,7 @@ obiettivi l'ambito; per i membri lo username. I nomi di account e categorie sono
 L'export passa da `api.fetch` (serve l'header di autenticazione, quindi niente link diretto) e il testo si scarica con
 `composables/download.ts` (`<board>-movimenti.csv`, `<board>-trasferimenti.csv`). L'import manda il testo così com'è
 (`text/plain`) a `POST /import/entries` o `/import/transfers` (i formati di cosucce e budget-buddy, usati per le
-migrazioni, sono stati rimossi: vitalegi/spesucce-be#48): il testo si incolla o si legge da un file. Il backend importa tutto o niente: con un 400 il pannello elenca le righe
+migrazioni, sono stati rimossi: #48): il testo si incolla o si legge da un file. Il backend importa tutto o niente: con un 400 il pannello elenca le righe
 errate (`errors`) e conserva il testo per correggerlo; se va a buon fine mostra i conteggi e ricarica le anagrafiche, perché account, categorie e tag mancanti sono
 stati creati.
 

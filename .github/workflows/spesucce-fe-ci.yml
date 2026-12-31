@@ -1,21 +1,32 @@
-name: CI
+name: CI spesucce-fe
 
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
+    paths:
+      - 'spesucce-fe/**'
+      - '.github/workflows/spesucce-fe-ci.yml'
   pull_request:
-    # le PR che toccano solo la documentazione non fanno partire la CI
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
-  # richiamato dalla release (release.yml)
+    # solo le PR verso main (le altre non consumano minuti)
+    branches: [main]
+    paths:
+      - 'spesucce-fe/**'
+      - '.github/workflows/spesucce-fe-ci.yml'
+
+  # richiamata dalla release (release.yml)
   workflow_call:
 
 permissions:
   contents: read
+
+# un nuovo push su una PR annulla la run precedente
+concurrency:
+  group: spesucce-fe-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: spesucce-fe
 
 jobs:
   build:
@@ -29,6 +40,7 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+          cache-dependency-path: spesucce-fe/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - name: Lint
         run: pnpm exec oxlint . && pnpm exec eslint .

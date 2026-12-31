@@ -1,24 +1,34 @@
-# spesucce-be
+# spesucce
 
-Backend di Spesucce (spese personali e condivise). Frontend: `vitalegi/spesucce-fe`.
+Spesucce (spese personali e condivise), PWA. Monorepo: `spesucce-be/` (backend), `spesucce-fe/` (frontend), `docs/`.
 
 Contesto complessivo del progetto (decisioni, stato delle issue, indicazioni per le sessioni cloud):
-[`docs/CONTEXT.md`](docs/CONTEXT.md), identico nei due repository: aggiornarlo in entrambi.
+[`docs/CONTEXT.md`](docs/CONTEXT.md).
 
-Documentazione: [`docs/`](docs/README.md) (modello dati, flussi attesi, controllo accessi).
+Documentazione: [`docs/`](docs/README.md) (modello dati, flussi attesi, controllo accessi, architettura del frontend, test, rilascio).
 
 ## Stack
 Stack standard, architettura e convenzioni comuni (Docker, rilascio, autenticazione) sono in `vitalegi/platform-3`
 ([`docs/stack.md`](https://github.com/vitalegi/platform-3/blob/main/docs/stack.md),
+[`docs/frontend-stack.md`](https://github.com/vitalegi/platform-3/blob/main/docs/frontend-stack.md),
 [`docs/architecture.md`](https://github.com/vitalegi/platform-3/blob/main/docs/architecture.md)): qui la sintesi operativa.
-- Quarkus 4.0.1, Java 21, `./mvnw`; Jackson 3 (`tools.jackson.*`, annotazioni in `com.fasterxml.jackson.annotation`)
-- PostgreSQL 18, Flyway (`src/main/resources/db/migration`, `V<x.y.z>__descrizione.sql`)
-- MyBatis: query statiche in annotazione su `it/vitalegi/spesucce/<dominio>/XMapper.java`; solo SQL dinamico e
-  statement con frammenti `<sql>`/`<include>` (es. `allEntries`) in `src/main/resources/it/vitalegi/spesucce/<dominio>/XMapper.xml`.
+- Backend: Quarkus 4.0.1, Java 21, `./mvnw`; Jackson 3 (`tools.jackson.*`, annotazioni in `com.fasterxml.jackson.annotation`)
+- PostgreSQL 18, Flyway (`spesucce-be/src/main/resources/db/migration`, `V<x.y.z>__descrizione.sql`)
+- MyBatis: query statiche in annotazione su `spesucce-be/src/main/java/it/vitalegi/spesucce/<dominio>/XMapper.java`; solo SQL dinamico e
+  statement con frammenti `<sql>`/`<include>` (es. `allEntries`) in `spesucce-be/src/main/resources/it/vitalegi/spesucce/<dominio>/XMapper.xml`.
   Mai lo stesso statement in entrambi, niente provider Java; un `@Select` che non usa il risultato (es. `FOR UPDATE`)
   dichiara comunque un tipo di ritorno. Parametri `#{...}`; `${...}` solo per `<include>` o whitelist (es. `EntrySort`).
 - Codice per dominio (`account`, `board`, `entry`, `stats`, ...): resource, service, mapper e DTO insieme.
 - OIDC (Cognito) solo per validare gli access token; Hibernate Validator; Lombok
+- Frontend: Vue 3 + TypeScript + Vite, pnpm; **Nuxt UI v4** (modalità Vue, senza Nuxt) + **Tailwind v4**, icone Lucide
+  incluse nella build, Pinia, Vue Router. Codice condiviso in `vitalegi/vue-kit`.
+- Login e API da `@vitalegi/auth-cognito` e `@vitalegi/api-client` (npmjs.com, registry pubblico: nessun `.npmrc` né
+  token). Componenti comuni in `spesucce-fe/src/components/common/` (conferme, date, importi, paginazione).
+- Vitest + @vue/test-utils + jsdom; ESLint + oxlint + Prettier. Grafici: Chart.js con vue-chartjs
+  (`stats/BarChart.vue`, `stats/LineChart.vue`).
+- PWA: `spesucce-fe/public/manifest.webmanifest` scritto a mano; `sw.js` generato in build (`spesucce-fe/build/serviceWorker.ts`,
+  nessun plugin) con la cache dell'app per l'uso offline (FE-19, eccezione allo stack comune). Offline: cache delle GET,
+  coda delle nuove operazioni e sessione offline dell'ultimo utente (`spesucce-fe/src/offline/`, `docs/architecture.md`)
 
 <!-- standard:inizio — copia di platform-3/docs/claude-md-standard.md: modificare lì, non qui -->
 ## Regole comuni
@@ -51,12 +61,15 @@ Stack standard, architettura e convenzioni comuni (Docker, rilascio, autenticazi
 <!-- standard:fine -->
 
 ## Regole specifiche
-- Nomi dei test `given_X_when_Y_then_Z`, corpo diviso nei blocchi `// given`, `// when`, `// then`.
-- Asserzioni con AssertJ.
-- **Ogni funzionalita' va documentata** in `docs/` (modello dati, flussi, controllo accessi) nello stesso commit.
+- Test backend: nomi `given_X_when_Y_then_Z`, corpo diviso nei blocchi `// given`, `// when`, `// then`; asserzioni con AssertJ.
+- Test frontend: blocchi annidati `describe('given …')` / `describe('when …')` / `it('then …')`, in cartelle `__tests__/`
+  accanto al codice; polyfill jsdom in `spesucce-fe/src/test/setup.ts`.
+- **Ogni funzionalita' va documentata** in `docs/` (modello dati, flussi, controllo accessi; architettura del frontend: rotte,
+  viste, componenti, store, flussi) nello stesso commit.
 - Branch principale: `main`.
 
 ## Autenticazione
+**Backend**
 - Token Cognito validati da `quarkus-oidc` (application-type `service`, claim `token_use=access` e `client_id` da
   `quarkus.oidc.client-id`).
 - Login, refresh e logout non sono nel backend: li fa il servizio condiviso `auth` (`/api/auth/*`, vedi `docs/flows.md`).
@@ -64,6 +77,14 @@ Stack standard, architettura e convenzioni comuni (Docker, rilascio, autenticazi
 - **Login simulato (solo sandbox di Claude):** `./mvnw quarkus:dev -Dquarkus.profile=dev,sandbox`, poi header
   `X-Sandbox-User: <sub>`. E' governato dalla proprieta' di build `spesucce.auth.sandbox.enabled`: nelle build normali
   il bean non esiste. In locale si usa un'utenza reale su Cognito.
+
+**Frontend**
+- Login PKCE sulla Hosted UI Cognito (`stores/auth.ts` = `defineAuthStore` di auth-cognito), callback su `/callback`, refresh token in cookie httpOnly
+  gestito dal servizio condiviso `auth` (`/api/auth/*`); `apiClient.ts` aggiunge gli header e ritenta una volta dopo un refresh su 401.
+- Variabili in `spesucce-fe/.env.local` (vedi `.env.example`).
+- **Login simulato (solo sandbox di Claude):** `VITE_SANDBOX_USER=<sub>` con il backend avviato in profilo `sandbox`;
+  le chiamate portano l'header `X-Sandbox-User`.
+- Nei test: `stubFetch()` / `fakeResponse()` da `src/test/http.ts` (mock tipizzati, richiesti da oxlint).
 
 ## API (prefisso `/api` lato frontend, rimosso dal proxy)
 | Risorsa | Endpoint | Chi |
@@ -91,20 +112,25 @@ Convenzioni: account chiusi e categorie archiviate non si usano in operazioni nu
 positivi (il segno dipende dal tipo di categoria).
 
 ## Test
+**Backend** (`cd spesucce-be`)
 - `./mvnw test` avvia Postgres 18.7 con Dev Services (serve Docker).
 - **Maven Central e 429**: CI e Dockerfile lanciano Maven con `scripts/mvn-retry.sh` (ripete solo i download rifiutati; con `MVN_CMD=./mvnw` per il wrapper) e la CI usa `actions/cache` su `~/.m2/repository` con chiave di ripiego. Test dello script: `scripts/test-mvn-retry.sh` (gira in CI).
 - Nei test l'autenticazione si simula con `@TestSecurity` / `@OidcSecurity`; il tenant OIDC e' disattivato nel profilo `test`.
 - Test delle API: estendere `support.ApiTest` con `@QuarkusTest @TestProfile(SandboxProfile.class)`; `as("utente")`
   sceglie l'utente via `X-Sandbox-User`, il database viene pulito prima di ogni test.
 
+**Frontend** (`cd spesucce-fe`)
+- `pnpm install`, `pnpm dev` (proxy `/api` verso `http://localhost:8080`), `pnpm exec vitest run`, `pnpm lint`, `pnpm format`, `pnpm build` (include type-check)
+
 ## Dipendenze
-- `node scripts/bump-deps.mjs` (report) / `--apply` (patch e minor verificati con `mvnw verify` e OSV.dev; major solo
-  riportate). Dettagli in [`docs/dependencies.md`](docs/dependencies.md); test con `node --test scripts/__tests__/*.test.mjs`.
+- In ciascun modulo: `node scripts/bump-deps.mjs` (report) / `--apply` (patch e minor verificati con i controlli della CI e
+  OSV.dev nel backend o `pnpm audit` nel frontend; major solo riportate). Dettagli in
+  [`docs/dependencies.md`](docs/dependencies.md); test con `node --test scripts/__tests__/*.test.mjs`.
 
 ## Deploy
-- Versione unica per BE e FE: `deploy/script/bump-version.ps1 X.Y.Z` (il frontend è la cartella `spesucce-fe` accanto, oppure `-FrontendDir`; `-DryRun` per provare) (commit,
-  tag `vX.Y.Z` e release GitHub in entrambi i repository).
-- Immagine: il tag avvia `release.yml` (CI, build `linux/arm64`, Trivy, push su `ghcr.io/vitalegi/spesucce-be:X.Y.Z`,
-  senza `latest`) con il workflow condiviso di `platform-3-workflows` (`docker/Dockerfile`, contesto = radice).
+- Versione unica per backend e frontend, impostata da `deploy/script/bump-version.ps1 X.Y.Z` (o dal workflow *Bump version*):
+  il tag `vX.Y.Z` avvia `release.yml` (CI, build `linux/arm64`, Trivy, push su `ghcr.io/vitalegi/spesucce-{be,fe}:X.Y.Z`,
+  senza `latest`) con il workflow condiviso di `platform-3-workflows`. Dominio e client id di Cognito non stanno
+  nell'immagine: si leggono a runtime da `/api/auth/config`.
 - Sul Raspberry `/opt/stacks/spesucce/release.sh X.Y.Z` (stack versionato in platform-3 `stacks/spesucce`). Dettagli in
   [`docs/release.md`](docs/release.md).

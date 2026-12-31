@@ -27,8 +27,8 @@ pnpm build
 ## Immagine
 
 ```shell
-# compila nell'immagine (dominio e client Cognito si leggono a runtime, docs/release.md)
-docker build -f docker/Dockerfile .
+# compila nell'immagine (dominio e client Cognito si leggono a runtime, ../docs/release.md)
+docker build -f docker/Dockerfile .   # da questa cartella
 ```
 
-Rilascio (versione, tag, release, immagine `linux/arm64` su GHCR costruita da GitHub Actions): [`docs/release.md`](docs/release.md).
+Rilascio (versione, tag, release, immagine `linux/arm64` su GHCR costruita da GitHub Actions): [`docs/release.md`](../docs/release.md).
