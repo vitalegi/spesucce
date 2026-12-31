@@ -1,0 +1,203 @@
+<script setup lang="ts">
+import AppMessage from '@/components/common/AppMessage.vue'
+import { computed, ref } from 'vue'
+import { csvApi } from '@/api/csv'
+import { ApiError } from '@vitalegi/api-client'
+import { useBoardsStore } from '@/stores/boards'
+import { useRegistryStore } from '@/stores/registry'
+import { errorMessage } from '@/composables/errors'
+import { downloadText } from '@/composables/download'
+import type { CsvExportKind, ImportFormat, ImportResult, LineMessage } from '@/types/api'
+
+const boards = useBoardsStore()
+const registry = useRegistryStore()
+
+const FORMATS: { label: string; value: ImportFormat; hint: string }[] = [
+  {
+    label: 'Spesucce · movimenti',
+    value: 'entries',
+    hint: "date;account;category;type;amount;description;tags;cashflowMonths (come l'export)",
+  },
+  {
+    label: 'Spesucce · trasferimenti',
+    value: 'transfers',
+    hint: "date;fromAccount;toAccount;amount;description (come l'export)",
+  },
+]
+const FILE_NAMES: Record<CsvExportKind, string> = {
+  entries: 'movimenti',
+  transfers: 'trasferimenti',
+}
+
+const format = ref<ImportFormat>('entries')
+const text = ref('')
+const importing = ref(false)
+const result = ref<ImportResult | null>(null)
+const errors = ref<LineMessage[]>([])
+const error = ref<string | null>(null)
+const exporting = ref<CsvExportKind | null>(null)
+
+const hint = computed(() => FORMATS.find((f) => f.value === format.value)?.hint ?? '')
+const slug = computed(() =>
+  (boards.currentBoard?.name ?? 'board')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, ''),
+)
+
+async function exportCsv(kind: CsvExportKind) {
+  if (boards.currentBoardId === null) return
+  exporting.value = kind
+  error.value = null
+  try {
+    const csv = await csvApi.exportCsv(boards.currentBoardId, kind)
+    downloadText(`${slug.value}-${FILE_NAMES[kind]}.csv`, csv, 'text/csv;charset=utf-8')
+  } catch (e) {
+    error.value = errorMessage(e)
+  } finally {
+    exporting.value = null
+  }
+}
+
+async function readFile(event: Event) {
+  const file = (event.target as HTMLInputElement).files?.[0]
+  if (file) text.value = await file.text()
+}
+
+function lineErrors(e: unknown): LineMessage[] {
+  if (e instanceof ApiError && e.status === 400 && e.body && typeof e.body === 'object') {
+    const list = (e.body as { errors?: unknown }).errors
+    if (Array.isArray(list)) return list as LineMessage[]
+  }
+  return []
+}
+
+async function runImport() {
+  const boardId = boards.currentBoardId
+  if (boardId === null || text.value.trim() === '') return
+  importing.value = true
+  result.value = null
+  errors.value = []
+  error.value = null
+  try {
+    result.value = await csvApi.importText(boardId, format.value, text.value)
+    text.value = ''
+    // account, categorie e tag creati al volo: le anagrafiche vanno ricaricate
+    await registry.load(boardId).catch(() => undefined)
+  } catch (e) {
+    errors.value = lineErrors(e)
+    if (errors.value.length === 0) error.value = errorMessage(e)
+  } finally {
+    importing.value = false
+  }
+}
+
+const lineLabel = (m: LineMessage) => (m.line > 0 ? `Riga ${m.line}: ${m.message}` : m.message)
+
+defineExpose({ format, text, exportCsv, runImport })
+</script>
+
+<template>
+  <h2>Export</h2>
+  <p class="hint">
+    CSV separato da ";" (date ISO, importi con il punto), apribile con un foglio di calcolo. Le
+    occorrenze delle ricorrenze non sono incluse.
+  </p>
+  <div class="row">
+    <UButton
+      label="Movimenti"
+      icon="i-lucide-download"
+      variant="outline"
+      :loading="exporting === 'entries'"
+      @click="exportCsv('entries')"
+    />
+    <UButton
+      label="Trasferimenti"
+      icon="i-lucide-download"
+      variant="outline"
+      :loading="exporting === 'transfers'"
+      @click="exportCsv('transfers')"
+    />
+  </div>
+  <AppMessage v-if="error" severity="error">{{ error }}</AppMessage>
+
+  <section v-if="boards.isOwner" data-testid="csv-import">
+    <h2>Import</h2>
+    <p class="hint">
+      Account, categorie e tag mancanti vengono creati. L'import è tutto o niente: con anche una
+      sola riga errata non si importa nulla.
+    </p>
+    <label class="field">
+      Formato
+      <USelect
+        v-model="format"
+        :items="FORMATS"
+        label-key="label"
+        value-key="value"
+        class="format"
+      />
+      <small class="hint">{{ hint }}</small>
+    </label>
+    <label class="field">
+      Testo (incolla qui le righe copiate da un foglio di calcolo) oppure scegli un file
+      <UTextarea v-model="text" :rows="8" class="text" spellcheck="false" />
+    </label>
+    <div class="row">
+      <input
+        type="file"
+        accept=".csv,.tsv,.txt,.json,text/csv,text/plain,application/json"
+        @change="readFile"
+      />
+      <UButton
+        label="Importa"
+        icon="i-lucide-upload"
+        :loading="importing"
+        :disabled="text.trim() === ''"
+        data-testid="csv-import-run"
+        @click="runImport"
+      />
+    </div>
+    <AppMessage v-if="result" severity="success">
+      Importati {{ result.entries }} movimenti e {{ result.transfers }} trasferimenti; creati
+      {{ result.createdAccounts }} account, {{ result.createdCategories }} categorie e
+      {{ result.createdTags }} tag.
+    </AppMessage>
+    <AppMessage v-if="errors.length > 0" severity="error">
+      Nessuna riga importata. Correggi:
+      <ul>
+        <li v-for="m in errors" :key="`${m.line}-${m.message}`">{{ lineLabel(m) }}</li>
+      </ul>
+    </AppMessage>
+  </section>
+</template>
+
+<style scoped>
+.hint {
+  color: var(--ui-text-muted);
+  font-size: 0.9rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: 1rem;
+}
+
+.format {
+  max-width: 22rem;
+}
+
+.text {
+  width: 100%;
+  font-family: ui-monospace, monospace;
+}
+</style>
