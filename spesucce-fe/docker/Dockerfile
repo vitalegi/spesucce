@@ -30,7 +30,8 @@ RUN pnpm build
 # --- STAGE 2: runtime ---
 FROM nginx/nginx-unprivileged:1.31-alpine AS runtime
 
-COPY --chown=nginx:nginx docker/nginx.conf /etc/nginx/conf.d/default.conf
+# Template: l'immagine lo compila all'avvio con envsubst (solo le variabili definite, quindi $uri resta com'e')
+COPY --chown=nginx:nginx docker/nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --chown=nginx:nginx --from=build /app/dist/ /usr/share/nginx/html/
 
 USER nginx
