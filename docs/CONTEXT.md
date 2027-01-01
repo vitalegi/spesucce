@@ -12,7 +12,8 @@ Webapp per spese personali e condivise che unisce:
 - **Cosucce** (`vitalegi/cosucce`, Spring Boot + Quasar): spese condivise tra più persone, percentuali di
   partecipazione per utente e calcolo di quanto ciascuno deve agli altri.
 
-Alla fine si importeranno i dati di entrambe le applicazioni.
+I dati di entrambe sono stati importati e le migrazioni sono concluse. Cosucce è dismessa (dicembre 2026): il repository
+è archiviato e resta leggibile come riferimento.
 
 | Repository | Contenuto | Branch |
 |---|---|---|
