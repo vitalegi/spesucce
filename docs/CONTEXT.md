@@ -230,7 +230,7 @@ Il modello di riferimento (immagini in GitHub Actions su GHCR, convenzioni degli
   versionato in `vitalegi/platform-3` [`stacks/spesucce`](https://github.com/vitalegi/platform-3/tree/main/stacks/spesucce) insieme a reverse proxy (`:8082`), tunnel e
   Postgres 18. Immagini da GHCR.
 - Variabili backend: `QUARKUS_DATASOURCE_*`, `QUARKUS_OIDC_AUTH_SERVER_URL`, `QUARKUS_OIDC_CLIENT_ID`,
-  `QUARKUS_OIDC_TOKEN_ISSUER`, `CORS_ORIGINS`. Il frontend non ha variabili di produzione.
+  `QUARKUS_OIDC_JWKS_PATH` (chiavi pubbliche servite da `auth`), `QUARKUS_HTTP_CORS_ORIGINS`. Il frontend non ha variabili di produzione.
 
 ## 10. Attività pianificata
 

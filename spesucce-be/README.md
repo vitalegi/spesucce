@@ -9,14 +9,17 @@ Backend Quarkus di Spesucce.
 ```
 
 Richiede un PostgreSQL 18 raggiungibile (variabili `QUARKUS_DATASOURCE_*`) e la configurazione Cognito per validare i token
-(`QUARKUS_OIDC_AUTH_SERVER_URL`, `QUARKUS_OIDC_CLIENT_ID`, `QUARKUS_OIDC_TOKEN_ISSUER`). Login, refresh e logout sono del
+(`QUARKUS_OIDC_AUTH_SERVER_URL`, `QUARKUS_OIDC_CLIENT_ID`). Login, refresh e logout sono del
 servizio condiviso `auth`.
 
-### Variabili Cognito
+### Variabili
 
 | Variabile | Uso |
 |---|---|
-| `QUARKUS_OIDC_AUTH_SERVER_URL`, `QUARKUS_OIDC_CLIENT_ID`, `QUARKUS_OIDC_TOKEN_ISSUER` | validazione access token |
+| `QUARKUS_DATASOURCE_JDBC_URL`, `QUARKUS_DATASOURCE_USERNAME`, `QUARKUS_DATASOURCE_PASSWORD` | database; lo schema si sceglie nell'URL (`?currentSchema=...`) |
+| `QUARKUS_HTTP_CORS_ORIGINS` | origine ammessa, in produzione quella dell'app (in sviluppo `http://localhost:5173`) |
+| `QUARKUS_OIDC_AUTH_SERVER_URL`, `QUARKUS_OIDC_CLIENT_ID` | validazione access token: issuer (URL del pool) e client id |
+| `QUARKUS_OIDC_JWKS_PATH` | URL delle chiavi pubbliche, servite da `auth` (non serve in sviluppo) |
 
 ## Test
 
