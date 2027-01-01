@@ -67,7 +67,8 @@ Il push del tag avvia il workflow Release.
 ## Configurazione di GitHub
 - I pacchetti `spesucce-be` e `spesucce-fe` (creati dal primo push) devono consentire l'accesso alle Actions del
   repository `spesucce`: Packages > `spesucce-be` (e `spesucce-fe`) > Package settings > *Manage Actions access* >
-  aggiungere `spesucce` con ruolo *Write*.
+  aggiungere `spesucce` con ruolo *Admin*:
+  con *Write* si pubblica, ma `cleanup-images.yml` non può cancellare le versioni vecchie (`404 Package not found`).
 
 ## Sul Raspberry
 Compose di produzione con i tag delle immagini da env, `docker compose pull && docker compose up -d`,
