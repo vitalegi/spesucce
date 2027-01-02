@@ -129,7 +129,7 @@ positivi (il segno dipende dal tipo di categoria).
 
 ## Deploy
 - Versione unica per backend e frontend, impostata da `deploy/script/bump-version.ps1 X.Y.Z` (o dal workflow *Bump version*):
-  il tag `vX.Y.Z` avvia `release.yml` (CI, build `linux/arm64`, Trivy, push su `ghcr.io/vitalegi/spesucce-{be,fe}:X.Y.Z`,
+  il tag `vX.Y.Z` avvia `release.yml` (controllo della CI delle PR, build `linux/arm64`, Trivy, push su `ghcr.io/vitalegi/spesucce-{be,fe}:X.Y.Z`,
   senza `latest`) con il workflow condiviso di `platform-3-workflows`. Dominio e client id di Cognito non stanno
   nell'immagine: si leggono a runtime da `/api/auth/config`.
 - Sul Raspberry `/opt/stacks/spesucce/release.sh X.Y.Z` (stack versionato in platform-3 `stacks/spesucce`). Dettagli in

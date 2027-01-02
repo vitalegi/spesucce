@@ -1,6 +1,6 @@
-name: Check images
+name: Check image be
 
-# Sulle PR che toccano i Dockerfile o la pipeline: costruisce le immagini senza pubblicarle.
+# Sulle PR che toccano i Dockerfile o la pipeline: costruisce l'immagine senza pubblicarla.
 # Cosi' un Dockerfile rotto lo si vede nella PR e non il giorno della release.
 
 on:
@@ -10,10 +10,7 @@ on:
       - 'spesucce-be/docker/**'
       - 'spesucce-be/pom.xml'
       - 'spesucce-be/scripts/mvn-retry.sh'
-      - 'spesucce-fe/docker/**'
-      - 'spesucce-fe/package.json'
-      - 'spesucce-fe/pnpm-lock.yaml'
-      - '.github/workflows/build-images-check.yml'
+      - '.github/workflows/build-image-check-be.yml'
 
 permissions:
   contents: read
@@ -30,10 +27,5 @@ jobs:
       image: spesucce-be
       context: spesucce-be
       dockerfile: docker/Dockerfile
-
-  image-fe:
-    uses: vitalegi/platform-3-workflows/.github/workflows/build-image.yml@main
-    with:
-      image: spesucce-fe
-      context: spesucce-fe
-      dockerfile: docker/Dockerfile
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
